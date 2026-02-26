@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasso Capital Fund Modeling</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0D1B2A 0%, #1B263B 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #4A90D9, #70AD47);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header .subtitle {
+            color: #7FAECD;
+            font-size: 14px;
+        }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .nav-tab {
+            padding: 12px 24px;
+            background: #1E3A5F;
+            border: none;
+            border-radius: 8px;
+            color: #FFFFFF;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .nav-tab:hover {
+            background: #2A4A6F;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #4A90D9, #70AD47);
+        }
+        
+        /* Content Sections */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Cards */
+        .card {
+            background: rgba(30, 58, 95, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(74, 144, 217, 0.3);
+        }
+        
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #4A90D9;
+        }
+        
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #7FAECD;
+        }
+        
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        /* Metric Cards */
+        .metric-card {
+            background: rgba(13, 27, 42, 0.6);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .metric-card:hover {
+            border-color: rgba(74, 144, 217, 0.5);
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: #7FAECD;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .metric-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        
+        thead {
+            background: rgba(74, 144, 217, 0.2);
+        }
+        
+        th {
+            padding: 12px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #F0A500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(74, 144, 217, 0.1);
+            font-size: 14px;
+        }
+        
+        tr:hover {
+            background: rgba(74, 144, 217, 0.1);
+        }
+        
+        /* Inputs */
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid rgba(74, 144, 217, 0.3);
+            border-radius: 6px;
+            color: #FFFFFF;
+            font-size: 14px;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #4A90D9;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            accent-color: #4A90D9;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            background: #4A90D9;
+            border: none;
+            border-radius: 6px;
+            color: #FFFFFF;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #3A7AB9;
+            transform: translateY(-1px);
+        }
+        
+        .btn-success {
+            background: #70AD47;
+        }
+        
+        .btn-success:hover {
+            background: #5A8D37;
+        }
+        
+        .btn-danger {
+            background: #E67E22;
+        }
+        
+        .btn-danger:hover {
+            background: #C66E12;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        /* Control Groups */
+        .control-group {
+            margin-bottom: 16px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #7FAECD;
+            font-weight: 600;
+        }
+        
+        .control-inline {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .control-inline label {
+            margin-bottom: 0;
+            min-width: 150px;
+        }
+        
+        /* Status Indicators */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-success {
+            background: rgba(112, 173, 71, 0.2);
+            color: #70AD47;
+            border: 1px solid #70AD47;
+        }
+        
+        .status-warning {
+            background: rgba(230, 126, 34, 0.2);
+            color: #E67E22;
+            border: 1px solid #E67E22;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+        }
+        
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-success { color: #70AD47; }
+        .text-warning { color: #E67E22; }
+        .text-primary { color: #4A90D9; }
+        .text-muted { color: #7FAECD; }
+        .mb-1 { margin-bottom: 8px; }
+        .mb-2 { margin-bottom: 16px; }
+        .mt-2 { margin-top: 16px; }
+        .font-bold { font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TASSO CAPITAL FUND MODELING</h1>
+            <div class="subtitle">Comprehensive Fund Analytics & Investor Management Platform</div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('summary')">Summary Overview</button>
+            <button class="nav-tab" onclick="switchTab('captable')">Cap Table</button>
+            <button class="nav-tab" onclick="switchTab('scenarios')">Growth Scenarios</button>
+            <button class="nav-tab" onclick="switchTab('waterfall')">Waterfall Analysis</button>
+            <button class="nav-tab" onclick="switchTab('exit')">Exit Analysis</button>
+            <button class="nav-tab" onclick="switchTab('timi')">Dr. Timi Tracker</button>
+        </div>
+        
+        <!-- TAB 1: SUMMARY OVERVIEW -->
+        <div id="summary" class="tab-content active">
+            <div class="card">
+                <h2>Fund Overview</h2>
+                <div class="grid-4" id="summaryMetrics"></div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Portfolio Composition</h2>
+                    <div id="portfolioBreakdown"></div>
+                </div>
+                
+                <div class="card">
+                    <h2>Current Scenario Performance</h2>
+                    <div id="scenarioPerformance"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 2: CAP TABLE -->
+        <div id="captable" class="tab-content">
+            <div class="card">
+                <h2>Portfolio Composition</h2>
+                <div class="grid-3 mb-2">
+                    <div class="control-group">
+                        <label>Dr. Timi's Clinics Cash Flow</label>
+                        <input type="number" id="drTimiCF" value="870000" onchange="updateAll()">
+                    </div>
+                    <div class="control-group">
+                        <label>Number of New Clinics</label>
+                        <input type="number" id="newClinicsCount" value="10" min="0" onchange="updateAll()">
+                    </div>
+                    <div class="control-group">
+                        <label>Cash Flow per New Clinic</label>
+                        <input type="number" id="cfPerClinic" value="250000" onchange="updateAll()">
+                    </div>
+                </div>
+                <div class="grid-3" id="portfolioSummary"></div>
+            </div>
+            
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2>Investor Cap Table</h2>
+                    <button class="btn btn-success" onclick="addInvestor()">+ Add Investor</button>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table id="capTable">
+                        <thead>
+                            <tr>
+                                <th>Investor</th>
+                                <th>Committed Capital</th>
+                                <th>Pref Owed (12%×5y)</th>
+                                <th>Port %</th>
+                                <th>Return</th>
+                                <th>With Pro Rata Exit</th>
+                                <th>Cash on Cash</th>
+                                <th>Total CoC w/ Exit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="capTableBody"></tbody>
+                        <tfoot>
+                            <tr style="font-weight: bold; background: rgba(74, 144, 217, 0.2);">
+                                <td>TOTAL</td>
+                                <td id="totalCommitted">-</td>
+                                <td id="totalPref">-</td>
+                                <td>100%</td>
+                                <td id="totalReturn">-</td>
+                                <td id="totalWithExit">-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 3: GROWTH SCENARIOS -->
+        <div id="scenarios" class="tab-content">
+            <div class="card">
+                <h2>Growth Scenarios Comparison</h2>
+                <div style="overflow-x: auto;">
+                    <table id="scenariosTable">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th class="text-center">5% Growth</th>
+                                <th class="text-center">10% Growth</th>
+                                <th class="text-center">15% Growth</th>
+                                <th class="text-center">20% Growth</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scenariosBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Year-by-Year Cash Flow Projections</h2>
+                <div id="yearByYear"></div>
+            </div>
+        </div>
+        
+        <!-- TAB 4: WATERFALL ANALYSIS -->
+        <div id="waterfall" class="tab-content">
+            <div class="card">
+                <h2>Waterfall Structure</h2>
+                <div class="control-group mb-2">
+                    <label>Select Growth Scenario for Analysis</label>
+                    <select id="waterfallScenario" onchange="updateAll()" style="width: 200px; padding: 8px; background: rgba(13, 27, 42, 0.8); border: 1px solid rgba(74, 144, 217, 0.3); border-radius: 6px; color: #FFFFFF;">
+                        <option value="0.05">5% Growth</option>
+                        <option value="0.10" selected>10% Growth</option>
+                        <option value="0.15">15% Growth</option>
+                        <option value="0.20">20% Growth</option>
+                    </select>
+                </div>
+                <div id="waterfallFlow"></div>
+            </div>
+        </div>
+        
+        <!-- TAB 5: EXIT ANALYSIS -->
+        <div id="exit" class="tab-content">
+            <div class="card">
+                <h2>Exit Multiple Analysis</h2>
+                <div class="control-group mb-2">
+                    <label>Cash Flow to EBITDA Ratio (default 70%)</label>
+                    <input type="number" id="cfToEbitda" value="0.70" step="0.01" min="0.5" max="1" onchange="updateAll()" style="width: 150px;">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="exitTable">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th class="text-center">4x EBITDA</th>
+                                <th class="text-center">5x EBITDA</th>
+                                <th class="text-center">6x EBITDA</th>
+                                <th class="text-center">7x EBITDA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exitBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 6: DR. TIMI TRACKER -->
+        <div id="timi" class="tab-content">
+            <div class="card">
+                <h2>Performance Contingency Tracker</h2>
+                <div class="grid-2" id="timiTracker"></div>
+            </div>
+            
+            <div class="card">
+                <h2>5-Year Cash Flow Projections</h2>
+                <div id="timiProjections"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // DATA MODEL
+        // ============================================================================
+        
+        const APP_DATA = {
+            // Portfolio composition
+            drTimiCF: 870000,
+            drTimiClinics: 5,
+            newClinicsCount: 10,
+            cfPerClinic: 250000,
+            
+            // Fund structure
+            fundOwnership: 0.51,
+            foundingOwnership: 0.49,
+            prefRate: 0.12,
+            carrySplit: 0.50,
+            fundYears: 5,
+            
+            // Growth scenarios
+            growthRates: [0.05, 0.10, 0.15, 0.20],
+            
+            // Exit analysis
+            exitMultiples: [4, 5, 6, 7],
+            cfToEbitda: 0.70,
+            
+            // Discount rate for NPV
+            discountRate: 0.20,
+            
+            // Cap table
+            investors: [
+                { name: "Dr Timi", committed: 1400000 },
+                { name: "INV 2", committed: 500000 },
+                { name: "INV 3", committed: 1250000 },
+                { name: "INV 4", committed: 625000 },
+                { name: "INV 5", committed: 2100000 },
+                { name: "INV 6", committed: 50000 },
+                { name: "INV 7", committed: 75000 },
+                { name: "INV 8", committed: 625000 },
+                { name: "INV 9", committed: 337500 },
+                { name: "INV 10", committed: 537500 }
+            ]
+        };
+        
+        // ============================================================================
+        // CALCULATION FUNCTIONS
+        // ============================================================================
+        
+        function getTotalPortfolioCF() {
+            const drTimi = parseFloat(document.getElementById('drTimiCF')?.value || APP_DATA.drTimiCF);
+            const newClinics = parseInt(document.getElementById('newClinicsCount')?.value || APP_DATA.newClinicsCount);
+            const cfPerClinic = parseFloat(document.getElementById('cfPerClinic')?.value || APP_DATA.cfPerClinic);
+            
+            return drTimi + (newClinics * cfPerClinic);
+        }
+        
+        function calculateYearlyCF(baseCF, growthRate) {
+            const years = [];
+            let cf = baseCF;
+            
+            for (let i = 1; i <= APP_DATA.fundYears; i++) {
+                cf = cf * (1 + growthRate);
+                years.push(cf);
+            }
+            
+            return years;
+        }
+        
+        function calculateIRR(cashFlows, guess = 0.1) {
+            const maxIterations = 100;
+            const tolerance = 0.00001;
+            let irr = guess;
+            
+            for (let i = 0; i < maxIterations; i++) {
+                let npv = 0;
+                let dnpv = 0;
+                
+                for (let t = 0; t < cashFlows.length; t++) {
+                    npv += cashFlows[t] / Math.pow(1 + irr, t);
+                    dnpv += -t * cashFlows[t] / Math.pow(1 + irr, t + 1);
+                }
+                
+                const newIrr = irr - npv / dnpv;
+                
+                if (Math.abs(newIrr - irr) < tolerance) {
+                    return newIrr;
+                }
+                
+                irr = newIrr;
+            }
+            
+            return irr;
+        }
+        
+        function calculateNPV(cashFlows, discountRate) {
+            let npv = 0;
+            for (let t = 0; t < cashFlows.length; t++) {
+                npv += cashFlows[t] / Math.pow(1 + discountRate, t);
+            }
+            return npv;
+        }
+        
+        function getTotalFundSize() {
+            return APP_DATA.investors.reduce((sum, inv) => sum + inv.committed, 0);
+        }
+        
+        function calculateWaterfall(totalPortfolioCF, growthRate) {
+            const yearlyCF = calculateYearlyCF(totalPortfolioCF, growthRate);
+            const totalCF = yearlyCF.reduce((a, b) => a + b, 0);
+            
+            // MSO split
+            const fundShare = totalCF * APP_DATA.fundOwnership;
+            const foundingShare = totalCF * APP_DATA.foundingOwnership;
+            
+            // LP Preferred return
+            const fundSize = getTotalFundSize();
+            const totalPref = fundSize * APP_DATA.prefRate * APP_DATA.fundYears;
+            
+            // Excess and carry
+            const excess = fundShare - totalPref;
+            const lpCarry = excess * APP_DATA.carrySplit;
+            const gpCarry = excess * APP_DATA.carrySplit;
+            
+            // Total LP distributions
+            const totalLP = totalPref + lpCarry;
+            const lpCoC = (totalLP / fundSize) * 100;
+            
+            // IRR calculation
+            const cashFlows = [-fundSize, ...yearlyCF];
+            const irr = calculateIRR(cashFlows);
+            
+            // NPV calculation
+            const npv = calculateNPV(cashFlows, APP_DATA.discountRate);
+            
+            return {
+                totalCF,
+                fundShare,
+                foundingShare,
+                totalPref,
+                excess,
+                lpCarry,
+                gpCarry,
+                totalLP,
+                lpCoC,
+                irr,
+                npv,
+                yearlyCF
+            };
+        }
+        
+        // ============================================================================
+        // FORMATTING FUNCTIONS
+        // ============================================================================
+        
+        function formatMoney(value) {
+            if (value >= 1000000) {
+                return '$' + (value / 1000000).toFixed(2) + 'M';
+            }
+            return '$' + value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+        }
+        
+        function formatPercent(value) {
+            return value.toFixed(1) + '%';
+        }
+        
+        function formatDecimal(value, decimals = 2) {
+            return value.toFixed(decimals);
+        }
+        
+        // ============================================================================
+        // UI UPDATE FUNCTIONS
+        // ============================================================================
+        
+        function updateSummary() {
+            const totalCF = getTotalPortfolioCF();
+            const fundSize = getTotalFundSize();
+            const waterfall = calculateWaterfall(totalCF, 0.10); // Default 10% for summary
+            
+            const metrics = [
+                { label: 'Total Fund Size', value: formatMoney(fundSize), color: '#9B59B6' },
+                { label: 'Portfolio Cash Flow', value: formatMoney(totalCF), color: '#70AD47' },
+                { label: 'Number of Investors', value: APP_DATA.investors.length, color: '#4A90D9' },
+                { label: 'LP Cash-on-Cash', value: formatPercent(waterfall.lpCoC), color: '#F0A500' }
+            ];
+            
+            document.getElementById('summaryMetrics').innerHTML = metrics.map(m => `
+                <div class="metric-card" style="border-color: ${m.color}">
+                    <div class="metric-label">${m.label}</div>
+                    <div class="metric-value" style="color: ${m.color}">${m.value}</div>
+                </div>
+            `).join('');
+            
+            // Portfolio breakdown
+            const drTimi = parseFloat(document.getElementById('drTimiCF')?.value || APP_DATA.drTimiCF);
+            const newClinics = parseInt(document.getElementById('newClinicsCount')?.value || APP_DATA.newClinicsCount);
+            const cfPerClinic = parseFloat(document.getElementById('cfPerClinic')?.value || APP_DATA.cfPerClinic);
+            const newClinicsCF = newClinics * cfPerClinic;
+            
+            document.getElementById('portfolioBreakdown').innerHTML = `
+                <div class="mb-2">
+                    <div class="text-muted mb-1">Dr. Timi's ${APP_DATA.drTimiClinics} Clinics</div>
+                    <div class="font-bold text-success">${formatMoney(drTimi)}</div>
+                </div>
+                <div class="mb-2">
+                    <div class="text-muted mb-1">${newClinics} New Clinic Acquisitions</div>
+                    <div class="font-bold text-primary">${formatMoney(newClinicsCF)}</div>
+                </div>
+                <div style="border-top: 1px solid rgba(74, 144, 217, 0.3); padding-top: 12px; margin-top: 12px;">
+                    <div class="text-muted mb-1">Total Portfolio</div>
+                    <div class="font-bold" style="font-size: 20px; color: #F0A500;">${formatMoney(totalCF)}</div>
+                </div>
+            `;
+            
+            // Current scenario performance (10% growth)
+            document.getElementById('scenarioPerformance').innerHTML = `
+                <div class="grid-2">
+                    <div class="mb-2">
+                        <div class="text-muted mb-1">IRR</div>
+                        <div class="font-bold" style="color: #9B59B6; font-size: 20px;">${formatPercent(waterfall.irr * 100)}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="text-muted mb-1">NPV (20% discount)</div>
+                        <div class="font-bold" style="color: #70AD47; font-size: 20px;">${formatMoney(waterfall.npv)}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="text-muted mb-1">Total LP Distributions</div>
+                        <div class="font-bold" style="color: #4A90D9; font-size: 20px;">${formatMoney(waterfall.totalLP)}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="text-muted mb-1">GP Carry</div>
+                        <div class="font-bold" style="color: #E67E22; font-size: 20px;">${formatMoney(waterfall.gpCarry)}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function updateCapTable() {
+            const totalCF = getTotalPortfolioCF();
+            const waterfall = calculateWaterfall(totalCF, 0.10); // Use 10% for cap table
+            const fundSize = getTotalFundSize();
+            
+            // Update portfolio summary
+            const drTimi = parseFloat(document.getElementById('drTimiCF')?.value || APP_DATA.drTimiCF);
+            const newClinics = parseInt(document.getElementById('newClinicsCount')?.value || APP_DATA.newClinicsCount);
+            const cfPerClinic = parseFloat(document.getElementById('cfPerClinic')?.value || APP_DATA.cfPerClinic);
+            const newClinicsCF = newClinics * cfPerClinic;
+            
+            document.getElementById('portfolioSummary').innerHTML = `
+                <div class="metric-card" style="border-color: #70AD47">
+                    <div class="metric-label">Dr. Timi's Clinics</div>
+                    <div class="metric-value" style="color: #70AD47">${formatMoney(drTimi)}</div>
+                    <div class="text-muted" style="font-size: 12px; margin-top: 4px;">${APP_DATA.drTimiClinics} clinics</div>
+                </div>
+                <div class="metric-card" style="border-color: #4A90D9">
+                    <div class="metric-label">New Acquisitions</div>
+                    <div class="metric-value" style="color: #4A90D9">${formatMoney(newClinicsCF)}</div>
+                    <div class="text-muted" style="font-size: 12px; margin-top: 4px;">${newClinics} clinics @ ${formatMoney(cfPerClinic)}</div>
+                </div>
+                <div class="metric-card" style="border-color: #F0A500">
+                    <div class="metric-label">Total Portfolio CF</div>
+                    <div class="metric-value" style="color: #F0A500">${formatMoney(totalCF)}</div>
+                    <div class="text-muted" style="font-size: 12px; margin-top: 4px;">${APP_DATA.drTimiClinics + newClinics} total clinics</div>
+                </div>
+            `;
+            
+            // Update investor rows
+            let totalCommitted = 0;
+            let totalPref = 0;
+            let totalReturn = 0;
+            let totalWithExit = 0;
+            
+            const tableHTML = APP_DATA.investors.map((inv, idx) => {
+                const committed = inv.committed;
+                const prefOwed = committed * APP_DATA.prefRate * APP_DATA.fundYears;
+                const portPercent = (committed / fundSize) * 100;
+                const returnAmount = prefOwed + (waterfall.lpCarry * (committed / fundSize));
+                const withExit = returnAmount + committed; // Pro rata exit
+                const cocPercent = (returnAmount / committed) * 100;
+                const totalCocPercent = (withExit / committed) * 100;
+                
+                totalCommitted += committed;
+                totalPref += prefOwed;
+                totalReturn += returnAmount;
+                totalWithExit += withExit;
+                
+                return `
+                    <tr>
+                        <td><input type="text" value="${inv.name}" onchange="updateInvestorName(${idx}, this.value)" style="width: 150px;"></td>
+                        <td><input type="number" value="${committed}" onchange="updateInvestorCommitted(${idx}, this.value)" style="width: 120px;"></td>
+                        <td>${formatMoney(prefOwed)}</td>
+                        <td>${formatPercent(portPercent)}</td>
+                        <td class="text-success">${formatMoney(returnAmount)}</td>
+                        <td class="text-primary">${formatMoney(withExit)}</td>
+                        <td>${formatPercent(cocPercent)}</td>
+                        <td class="font-bold">${formatPercent(totalCocPercent)}</td>
+                        <td><button class="btn btn-danger btn-small" onclick="removeInvestor(${idx})">Remove</button></td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('capTableBody').innerHTML = tableHTML;
+            
+            // Update totals
+            document.getElementById('totalCommitted').textContent = formatMoney(totalCommitted);
+            document.getElementById('totalPref').textContent = formatMoney(totalPref);
+            document.getElementById('totalReturn').textContent = formatMoney(totalReturn);
+            document.getElementById('totalWithExit').textContent = formatMoney(totalWithExit);
+        }
+        
+        function updateScenarios() {
+            const totalCF = getTotalPortfolioCF();
+            const fundSize = getTotalFundSize();
+            
+            const metrics = [
+                { label: 'Total Portfolio CF (5 years)', type: 'cf' },
+                { label: 'Year 5 Cash Flow', type: 'year5' },
+                { label: 'NPV (20% discount)', type: 'npv' },
+                { label: 'IRR', type: 'irr' },
+                { label: 'LP/GP Split', type: 'lpgp' },
+                { label: 'Annual Return LP', type: 'annual' },
+                { label: 'LP Cash-on-Cash', type: 'coc' }
+            ];
+            
+            const rows = metrics.map(metric => {
+                let row = `<tr><td class="font-bold">${metric.label}</td>`;
+                
+                APP_DATA.growthRates.forEach(rate => {
+                    const waterfall = calculateWaterfall(totalCF, rate);
+                    
+                    let value = '';
+                    switch(metric.type) {
+                        case 'cf':
+                            value = formatMoney(waterfall.totalCF);
+                            break;
+                        case 'year5':
+                            value = formatMoney(waterfall.yearlyCF[4]);
+                            break;
+                        case 'npv':
+                            value = `<span class="${waterfall.npv > 0 ? 'text-success' : 'text-warning'}">${formatMoney(waterfall.npv)}</span>`;
+                            break;
+                        case 'irr':
+                            value = `<span class="text-primary font-bold">${formatPercent(waterfall.irr * 100)}</span>`;
+                            break;
+                        case 'lpgp':
+                            value = formatPercent(waterfall.irr * 0.51 * 100);
+                            break;
+                        case 'annual':
+                            value = formatPercent((waterfall.irr * 0.51 / 2) * 100);
+                            break;
+                        case 'coc':
+                            value = `<span class="text-success font-bold">${formatPercent(waterfall.lpCoC)}</span>`;
+                            break;
+                    }
+                    
+                    row += `<td class="text-center">${value}</td>`;
+                });
+                
+                row += '</tr>';
+                return row;
+            }).join('');
+            
+            document.getElementById('scenariosBody').innerHTML = rows;
+            
+            // Year by year breakdown
+            let yearHTML = '<div class="grid-2">';
+            
+            APP_DATA.growthRates.forEach(rate => {
+                const waterfall = calculateWaterfall(totalCF, rate);
+                const yearTable = `
+                    <div class="card" style="background: rgba(13, 27, 42, 0.4);">
+                        <h3>${formatPercent(rate * 100)} Growth Scenario</h3>
+                        <table style="font-size: 13px;">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th class="text-right">Cash Flow</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${waterfall.yearlyCF.map((cf, idx) => `
+                                    <tr>
+                                        <td>Year ${idx + 1}</td>
+                                        <td class="text-right">${formatMoney(cf)}</td>
+                                    </tr>
+                                `).join('')}
+                                <tr style="font-weight: bold; border-top: 2px solid rgba(74, 144, 217, 0.3);">
+                                    <td>TOTAL</td>
+                                    <td class="text-right text-success">${formatMoney(waterfall.totalCF)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                yearHTML += yearTable;
+            });
+            
+            yearHTML += '</div>';
+            document.getElementById('yearByYear').innerHTML = yearHTML;
+        }
+        
+        function updateWaterfall() {
+            const totalCF = getTotalPortfolioCF();
+            const selectedRate = parseFloat(document.getElementById('waterfallScenario').value);
+            const waterfall = calculateWaterfall(totalCF, selectedRate);
+            
+            const html = `
+                <div style="padding: 20px; background: rgba(13, 27, 42, 0.4); border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; padding: 16px; background: rgba(112, 173, 71, 0.2); border-radius: 8px; margin-bottom: 16px; border: 2px solid #70AD47;">
+                        <span class="font-bold">Total Portfolio Cash Flow (5 years)</span>
+                        <span class="font-bold text-success" style="font-size: 18px;">${formatMoney(waterfall.totalCF)}</span>
+                    </div>
+                    
+                    <div style="margin: 20px 0 20px 20px; color: #F0A500; font-weight: bold;">
+                        ↓ STEP 1: MSO Ownership Split (51% / 49%)
+                    </div>
+                    
+                    <div style="border-left: 3px solid #4A90D9; padding-left: 20px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(74, 144, 217, 0.1); border-radius: 6px; margin-bottom: 8px;">
+                            <span>Fund Share (51%)</span>
+                            <span class="text-primary font-bold">${formatMoney(waterfall.fundShare)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(230, 126, 34, 0.1); border-radius: 6px;">
+                            <span>Founding Team (49%)</span>
+                            <span class="text-warning font-bold">${formatMoney(waterfall.foundingShare)}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0 20px 20px; color: #F0A500; font-weight: bold;">
+                        ↓ STEP 2: LP Preferred Return (12% × 5 years)
+                    </div>
+                    
+                    <div style="border-left: 3px solid #9B59B6; padding-left: 20px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(155, 89, 182, 0.1); border-radius: 6px;">
+                            <span>Total LP Preferred Return</span>
+                            <span class="font-bold" style="color: #9B59B6;">${formatMoney(waterfall.totalPref)}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; padding: 16px; background: rgba(74, 144, 217, 0.2); border-radius: 8px; margin-bottom: 16px;">
+                        <span class="font-bold">Excess Cash Flow (after pref)</span>
+                        <span class="font-bold" style="font-size: 18px; color: #4A90D9;">${formatMoney(waterfall.excess)}</span>
+                    </div>
+                    
+                    <div style="margin: 20px 0 20px 20px; color: #F0A500; font-weight: bold;">
+                        ↓ STEP 3: Carry Split (50% LP / 50% GP)
+                    </div>
+                    
+                    <div style="border-left: 3px solid #70AD47; padding-left: 20px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(112, 173, 71, 0.1); border-radius: 6px; margin-bottom: 8px;">
+                            <span>LP Carry (50% of excess)</span>
+                            <span class="text-success font-bold">${formatMoney(waterfall.lpCarry)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(230, 126, 34, 0.1); border-radius: 6px;">
+                            <span>GP Carry (50% of excess)</span>
+                            <span class="text-warning font-bold">${formatMoney(waterfall.gpCarry)}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; padding: 20px; background: linear-gradient(135deg, rgba(112, 173, 71, 0.3), rgba(74, 144, 217, 0.3)); border-radius: 8px; margin-top: 24px; border: 2px solid #70AD47;">
+                        <span class="font-bold" style="font-size: 18px;">TOTAL LP DISTRIBUTIONS</span>
+                        <span class="font-bold text-success" style="font-size: 24px;">${formatMoney(waterfall.totalLP)}</span>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; padding: 16px; background: rgba(240, 165, 0, 0.2); border-radius: 8px; margin-top: 12px; border: 2px solid #F0A500;">
+                        <span class="font-bold">LP Cash-on-Cash Return</span>
+                        <span class="font-bold" style="font-size: 20px; color: #F0A500;">${formatPercent(waterfall.lpCoC)}</span>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('waterfallFlow').innerHTML = html;
+        }
+        
+        function updateExit() {
+            const totalCF = getTotalPortfolioCF();
+            const cfToEbitda = parseFloat(document.getElementById('cfToEbitda').value);
+            const fundSize = getTotalFundSize();
+            
+            const scenarios = [];
+            
+            APP_DATA.growthRates.forEach(growthRate => {
+                const waterfall = calculateWaterfall(totalCF, growthRate);
+                const year5CF = waterfall.yearlyCF[4];
+                const year5EBITDA = year5CF / cfToEbitda;
+                
+                APP_DATA.exitMultiples.forEach(multiple => {
+                    const exitValue = year5EBITDA * multiple;
+                    const fundExitProceeds = exitValue * APP_DATA.fundOwnership;
+                    
+                    // Total returns = operating CF over 5 years + exit proceeds
+                    const totalReturns = waterfall.fundShare + fundExitProceeds;
+                    
+                    // Run waterfall on total returns
+                    const totalPref = fundSize * APP_DATA.prefRate * APP_DATA.fundYears;
+                    const excessWithExit = totalReturns - totalPref;
+                    const lpCarryWithExit = excessWithExit * APP_DATA.carrySplit;
+                    const totalLPWithExit = totalPref + lpCarryWithExit;
+                    const lpCoCWithExit = (totalLPWithExit / fundSize) * 100;
+                    
+                    // IRR with exit
+                    const cashFlowsWithExit = [
+                        -fundSize,
+                        ...waterfall.yearlyCF.slice(0, 4),
+                        waterfall.yearlyCF[4] + fundExitProceeds
+                    ];
+                    const irrWithExit = calculateIRR(cashFlowsWithExit);
+                    
+                    scenarios.push({
+                        growthRate,
+                        multiple,
+                        year5EBITDA,
+                        exitValue,
+                        fundExitProceeds,
+                        totalLPWithExit,
+                        lpCoCWithExit,
+                        irrWithExit
+                    });
+                });
+            });
+            
+            // Create table for 10% growth scenario
+            const growthRate = 0.10;
+            const filteredScenarios = scenarios.filter(s => s.growthRate === growthRate);
+            
+            const metrics = [
+                { label: 'Year 5 EBITDA', getValue: s => formatMoney(s.year5EBITDA) },
+                { label: 'Exit Value', getValue: s => `<span class="text-warning font-bold">${formatMoney(s.exitValue)}</span>` },
+                { label: 'Fund Exit Proceeds (51%)', getValue: s => `<span class="text-primary">${formatMoney(s.fundExitProceeds)}</span>` },
+                { label: 'Total LP Distributions (w/ Exit)', getValue: s => `<span class="text-success font-bold">${formatMoney(s.totalLPWithExit)}</span>` },
+                { label: 'LP Cash-on-Cash (w/ Exit)', getValue: s => `<span class="text-success font-bold">${formatPercent(s.lpCoCWithExit)}</span>` },
+                { label: 'IRR (w/ Exit)', getValue: s => `<span class="text-primary font-bold">${formatPercent(s.irrWithExit * 100)}</span>` }
+            ];
+            
+            const rows = metrics.map(metric => {
+                let row = `<tr><td class="font-bold">${metric.label}</td>`;
+                
+                filteredScenarios.forEach(scenario => {
+                    row += `<td class="text-center">${metric.getValue(scenario)}</td>`;
+                });
+                
+                row += '</tr>';
+                return row;
+            }).join('');
+            
+            document.getElementById('exitBody').innerHTML = rows;
+        }
+        
+        function updateTimi() {
+            const drTimiBaseCF = parseFloat(document.getElementById('drTimiCF')?.value || APP_DATA.drTimiCF);
+            
+            // Current growth rate (using 10% as default for display)
+            const currentGrowth = 0.10;
+            
+            // Contingency 1: $1.1M Cash - requires 22% growth
+            const required1 = 0.22;
+            const target1Year3 = drTimiBaseCF * Math.pow(1 + required1, 3);
+            const current1Year3 = drTimiBaseCF * Math.pow(1 + currentGrowth, 3);
+            const onTrack1 = currentGrowth >= required1;
+            
+            // Contingency 2: $1.1M Earnout - requires 41% growth
+            const required2 = 0.41;
+            const target2Year3 = drTimiBaseCF * Math.pow(1 + required2, 3);
+            const current2Year3 = drTimiBaseCF * Math.pow(1 + currentGrowth, 3);
+            const onTrack2 = currentGrowth >= required2;
+            
+            document.getElementById('timiTracker').innerHTML = `
+                <div class="card" style="background: ${onTrack1 ? 'rgba(112, 173, 71, 0.2)' : 'rgba(230, 126, 34, 0.2)'}; border: 2px solid ${onTrack1 ? '#70AD47' : '#E67E22'};">
+                    <h3>$1.1M Cash Payment</h3>
+                    <div class="mb-2">
+                        <div class="text-muted" style="font-size: 12px;">Required Growth</div>
+                        <div class="font-bold" style="font-size: 24px;">${formatPercent(required1 * 100)}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="text-muted" style="font-size: 12px;">Year 3 Cash Flow Target</div>
+                        <div class="font-bold" style="font-size: 20px;">${formatMoney(target1Year3)}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="text-muted" style="font-size: 12px;">Current Growth</div>
+                        <div class="font-bold">${formatPercent(currentGrowth * 100)}</div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="status-badge ${onTrack1 ? 'status-success' : 'status-warning'}">
+                            ${onTrack1 ? '✓ ON TRACK' : '⚠ BELOW TARGET'}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card" style="background: ${onTrack2 ? 'rgba(112, 173, 71, 0.2)' : 'rgba(230, 126, 34, 0.2)'}; border: 2px solid ${onTrack2 ? '#70AD47' : '#E67E22'};">
+                    <h3>$1.1M Earnout (Total)</h3>
+                    <div class="mb-2">
+                        <div class="text-muted" style="font-size: 12px;">Required Growth</div>
+                        <div class="font-bold" style="font-size: 24px;">${formatPercent(required2 * 100)}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="text-muted" style="font-size: 12px;">Year 3 Cash Flow Target</div>
+                        <div class="font-bold" style="font-size: 20px;">${formatMoney(target2Year3)}</div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="text-muted" style="font-size: 12px;">Current Growth</div>
+                        <div class="font-bold">${formatPercent(currentGrowth * 100)}</div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="status-badge ${onTrack2 ? 'status-success' : 'status-warning'}">
+                            ${onTrack2 ? '✓ ON TRACK' : '⚠ BELOW TARGET'}
+                        </span>
+                    </div>
+                </div>
+            `;
+            
+            // 5-year projections comparison
+            const baselineYears = calculateYearlyCF(drTimiBaseCF, 0.10);
+            const required1Years = calculateYearlyCF(drTimiBaseCF, required1);
+            const required2Years = calculateYearlyCF(drTimiBaseCF, required2);
+            
+            document.getElementById('timiProjections').innerHTML = `
+                <div class="grid-2">
+                    <div class="card" style="background: rgba(13, 27, 42, 0.4);">
+                        <h3>Cash Payment Scenario (22% growth)</h3>
+                        <table style="font-size: 13px;">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th class="text-right">Baseline (10%)</th>
+                                    <th class="text-right">Required (22%)</th>
+                                    <th class="text-right">Difference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${baselineYears.map((cf, idx) => `
+                                    <tr ${idx === 2 ? 'style="background: rgba(240, 165, 0, 0.2);"' : ''}>
+                                        <td>Year ${idx + 1}</td>
+                                        <td class="text-right">${formatMoney(cf)}</td>
+                                        <td class="text-right text-success">${formatMoney(required1Years[idx])}</td>
+                                        <td class="text-right text-primary">+${formatMoney(required1Years[idx] - cf)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="card" style="background: rgba(13, 27, 42, 0.4);">
+                        <h3>Earnout Scenario (41% growth)</h3>
+                        <table style="font-size: 13px;">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th class="text-right">Baseline (10%)</th>
+                                    <th class="text-right">Required (41%)</th>
+                                    <th class="text-right">Difference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${baselineYears.map((cf, idx) => `
+                                    <tr ${idx === 2 ? 'style="background: rgba(240, 165, 0, 0.2);"' : ''}>
+                                        <td>Year ${idx + 1}</td>
+                                        <td class="text-right">${formatMoney(cf)}</td>
+                                        <td class="text-right text-success">${formatMoney(required2Years[idx])}</td>
+                                        <td class="text-right text-primary">+${formatMoney(required2Years[idx] - cf)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ============================================================================
+        // INVESTOR MANAGEMENT
+        // ============================================================================
+        
+        function addInvestor() {
+            APP_DATA.investors.push({
+                name: `INV ${APP_DATA.investors.length + 1}`,
+                committed: 100000
+            });
+            updateAll();
+        }
+        
+        function removeInvestor(idx) {
+            if (confirm('Are you sure you want to remove this investor?')) {
+                APP_DATA.investors.splice(idx, 1);
+                updateAll();
+            }
+        }
+        
+        function updateInvestorName(idx, name) {
+            APP_DATA.investors[idx].name = name;
+        }
+        
+        function updateInvestorCommitted(idx, value) {
+            APP_DATA.investors[idx].committed = parseFloat(value);
+            updateAll();
+        }
+        
+        // ============================================================================
+        // NAVIGATION & MAIN UPDATE
+        // ============================================================================
+        
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active from all nav buttons
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active to clicked button
+            event.target.classList.add('active');
+        }
+        
+        function updateAll() {
+            updateSummary();
+            updateCapTable();
+            updateScenarios();
+            updateWaterfall();
+            updateExit();
+            updateTimi();
+        }
+        
+        // Initialize on load
+        window.onload = function() {
+            updateAll();
+        };
+    </script>
+</body>
+</html>
